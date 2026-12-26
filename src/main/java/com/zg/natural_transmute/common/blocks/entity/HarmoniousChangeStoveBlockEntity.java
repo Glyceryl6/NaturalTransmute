@@ -1,12 +1,15 @@
 package com.zg.natural_transmute.common.blocks.entity;
 
 import com.zg.natural_transmute.client.inventory.HarmoniousChangeStoveMenu;
+import com.zg.natural_transmute.common.blocks.HarmoniousChangeStove;
+import com.zg.natural_transmute.common.items.capability.WrappedSingleSlotItemHandler;
 import com.zg.natural_transmute.common.items.crafting.HarmoniousChangeRecipe;
 import com.zg.natural_transmute.common.items.crafting.HarmoniousChangeRecipeInput;
 import com.zg.natural_transmute.registry.NTBlockEntityTypes;
 import com.zg.natural_transmute.registry.NTRecipes;
 import com.zg.natural_transmute.utils.HarmoniousChangeFuelUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -16,6 +19,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
@@ -26,20 +30,21 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
 
 import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Objects;
 
-public class HarmoniousChangeStoveBlockEntity extends SimpleContainerBlockEntity {
-    private static final int INPUT_A_SLOT = 0;
-    private static final int INPUT_B_SLOT = 1;
-    private static final int INPUT_C_SLOT = 2;
-    private static final int FUEL_SLOT = 3;
-    private static final int BIOME_CATALYST_SLOT = 4;
-    private static final int OUTPUT_A_SLOT = 5;
-    private static final int OUTPUT_B_SLOT = 6;
-    private static final int OUTPUT_C_SLOT = 7;
+public class HarmoniousChangeStoveBlockEntity extends SimpleContainerBlockEntity implements WorldlyContainer {
+    public static final int INPUT_A_SLOT = 0;
+    public static final int INPUT_B_SLOT = 1;
+    public static final int INPUT_C_SLOT = 2;
+    public static final int FUEL_SLOT = 3;
+    public static final int BIOME_CATALYST_SLOT = 4;
+    public static final int OUTPUT_A_SLOT = 5;
+    public static final int OUTPUT_B_SLOT = 6;
+    public static final int OUTPUT_C_SLOT = 7;
 
     private static final int MAX_FUEL_DURATION = 8;    // Durin_Skeleton assumes max is always 8.
 
@@ -106,6 +111,39 @@ public class HarmoniousChangeStoveBlockEntity extends SimpleContainerBlockEntity
         if (changed || shouldReset) {
             setChanged(level, pos, state);
         }
+    }
+
+    public IItemHandlerModifiable getItemHandler() {
+        return this.handler;
+    }
+
+    private @Nullable WrappedSingleSlotItemHandler getPort(Direction side) {
+        if (this.level == null) {
+            return null;
+        }
+
+        return HarmoniousChangeStove.getItemHandler(this.level, this.worldPosition, this.getBlockState(), side) instanceof WrappedSingleSlotItemHandler port ? port : null;
+    }
+
+    @Override
+    public int[] getSlotsForFace(Direction side) {
+        var port = this.getPort(side);
+        return port == null ? new int[0] : new int[]{port.getInnerSlot()};
+    }
+
+    @Override
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
+        if (side == null) {
+            return false;
+        }
+        var port = this.getPort(side);
+        return port != null && port.getInnerSlot() == slot && port.isItemValid(0, stack);
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+        var port = this.getPort(side);
+        return port != null && port.getInnerSlot() == slot && !port.isInsertMode();
     }
 
     // region Fuel

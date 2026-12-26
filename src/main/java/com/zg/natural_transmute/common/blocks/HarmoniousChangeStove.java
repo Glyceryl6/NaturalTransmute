@@ -3,7 +3,10 @@ package com.zg.natural_transmute.common.blocks;
 import com.mojang.serialization.MapCodec;
 import com.zg.natural_transmute.common.blocks.entity.HarmoniousChangeStoveBlockEntity;
 import com.zg.natural_transmute.common.blocks.state.properties.HCStovePart;
+import com.zg.natural_transmute.common.items.capability.WrappedSingleSlotItemHandler;
 import com.zg.natural_transmute.registry.NTBlockEntityTypes;
+import com.zg.natural_transmute.registry.NTBlocks;
+import com.zg.natural_transmute.utils.HarmoniousChangeFuelUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,9 +18,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -28,6 +31,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 public class HarmoniousChangeStove extends BaseEntityBlockWithState {
@@ -38,8 +42,8 @@ public class HarmoniousChangeStove extends BaseEntityBlockWithState {
     public HarmoniousChangeStove() {
         super(Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().pushReaction(PushReaction.IGNORE));
         this.registerDefaultState(this.stateDefinition.any()
-                .setValue(PART, HCStovePart.MAIN_BLOCK)
-                .setValue(LIT, Boolean.FALSE));
+            .setValue(PART, HCStovePart.MAIN_BLOCK)
+            .setValue(LIT, Boolean.FALSE));
     }
 
     @Override
@@ -58,15 +62,8 @@ public class HarmoniousChangeStove extends BaseEntityBlockWithState {
             return InteractionResult.sidedSuccess(true);
         }
 
-        var facing = state.getValue(FACING);
         if (player instanceof ServerPlayer serverPlayer) {
-            var part = state.getValue(PART);
-            BlockPos mainPos;
-            if (!part.isMainBlock()) {
-                mainPos = pos.offset(part.getRelativeMainPos(facing));
-            } else {
-                mainPos = pos;
-            }
+            var mainPos = getMainPos(pos, state);
             serverPlayer.openMenu(state.getMenuProvider(level, mainPos), extraData -> extraData.writeBlockPos(mainPos));
             return InteractionResult.sidedSuccess(false);
         }
@@ -78,18 +75,22 @@ public class HarmoniousChangeStove extends BaseEntityBlockWithState {
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide) {
             var facing = state.getValue(FACING);
-            var part = state.getValue(PART);
-            var mainPos = pos.offset(part.getRelativeMainPos(facing));
+            var mainPos = getMainPos(pos, state);
+
             for (var p : HCStovePart.values()) {
-                var partPos = mainPos.offset(p.getRelativePos(facing));
-                var partState = level.getBlockState(partPos);
-                if (isValidBlock(partState)) {
-                    var be = level.getBlockEntity(partPos);
-                    if (be != null) {
-                        be.setRemoved();
-                    }
-                    level.destroyBlock(partPos, p.isMainBlock() && !player.isCreative(), null);
+                if (p.isMainBlock()) {
+                    continue;
                 }
+
+                var partPos = mainPos.offset(p.getRelativePos(facing));
+                if (isValidBlock(level.getBlockState(partPos))) {
+                    level.destroyBlock(partPos, false, null);
+                }
+            }
+
+            var mainState = level.getBlockState(mainPos);
+            if (isValidBlock(mainState) && mainState.getValue(PART).isMainBlock()) {
+                level.destroyBlock(mainPos, !player.isCreative(), null);
             }
         }
 
@@ -102,13 +103,10 @@ public class HarmoniousChangeStove extends BaseEntityBlockWithState {
             return;
         }
 
-        if (!(newState.getBlock() instanceof HarmoniousChangeStove)) {
-            var part = state.getValue(PART);
-            var facing = state.getValue(FACING);
-            var mainPos = pos.offset(part.getRelativeMainPos(facing));
-            var be = level.getBlockEntity(mainPos);
-            if (be instanceof HarmoniousChangeStoveBlockEntity blockEntity) {
-                Containers.dropContents(level, mainPos, blockEntity);
+        if (state.getValue(PART).isMainBlock() && !(newState.getBlock() instanceof HarmoniousChangeStove)) {
+            var be = level.getBlockEntity(pos);
+            if (be instanceof HarmoniousChangeStoveBlockEntity stove) {
+                Containers.dropContents(level, pos, stove);
             }
         }
     }
@@ -122,8 +120,8 @@ public class HarmoniousChangeStove extends BaseEntityBlockWithState {
             return null;
         }
         return defaultBlockState()
-                .setValue(FACING, facing)
-                .setValue(PART, HCStovePart.MAIN_BLOCK);
+            .setValue(FACING, facing)
+            .setValue(PART, HCStovePart.MAIN_BLOCK);
     }
 
     @Override
@@ -140,8 +138,8 @@ public class HarmoniousChangeStove extends BaseEntityBlockWithState {
 
             var partPos = pos.offset(p.getRelativePos(facing));
             level.setBlock(partPos, defaultBlockState()
-                    .setValue(FACING, facing)
-                    .setValue(PART, p), Block.UPDATE_ALL);
+                .setValue(FACING, facing)
+                .setValue(PART, p), Block.UPDATE_ALL);
         }
     }
 
@@ -172,29 +170,69 @@ public class HarmoniousChangeStove extends BaseEntityBlockWithState {
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new HarmoniousChangeStoveBlockEntity(pos, state);
+        return state.getValue(PART).isMainBlock() ? new HarmoniousChangeStoveBlockEntity(pos, state) : null;
     }
 
     @Override
     public @Nullable <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
-        return level.isClientSide ? null : createTickerHelper(blockEntityType, NTBlockEntityTypes.HARMONIOUS_CHANGE_STOVE.get(), HarmoniousChangeStoveBlockEntity::serverTick);
-    }
-
-    private boolean isValidBlock(BlockState state) {
-        return state.is(this);
-    }
-
-    private boolean isStructureStillValid(LevelAccessor level, BlockPos pos, BlockState state) {
-        var facing = state.getValue(FACING);
-        var part = state.getValue(PART);
-        var mainPos = pos.offset(part.getRelativeMainPos(facing));
-        for (var p : HCStovePart.values()) {
-            var partPos = mainPos.offset(p.getRelativePos(facing));
-            var partState = level.getBlockState(partPos);
-            if (!isValidBlock(partState)) {
-                return false;
-            }
+        if (level.isClientSide || !state.getValue(PART).isMainBlock()) {
+            return null;
         }
-        return true;
+
+        return createTickerHelper(blockEntityType, NTBlockEntityTypes.HARMONIOUS_CHANGE_STOVE.get(), HarmoniousChangeStoveBlockEntity::serverTick);
+    }
+
+    public static BlockPos getMainPos(BlockPos pos, BlockState state) {
+        var part = state.getValue(PART);
+        var facing = state.getValue(FACING);
+        return pos.offset(part.getRelativeMainPos(facing));
+    }
+
+    public static @Nullable IItemHandler getItemHandler(Level level, BlockPos pos, BlockState state, @Nullable Direction side) {
+        if (side == null) {
+            return null;
+        }
+
+        var part = state.getValue(PART);
+        var facing = state.getValue(FACING);
+        var mainPos = getMainPos(pos, state);
+        var be = level.getBlockEntity(mainPos);
+        if (!(be instanceof HarmoniousChangeStoveBlockEntity stove)) {
+            return null;
+        }
+        var handler = stove.getItemHandler();
+
+        if (part.getY() == 0) {
+            int column = part.getX() + 1;
+            if (side == facing.getOpposite()) {
+                return new WrappedSingleSlotItemHandler(
+                    handler,
+                    HarmoniousChangeStoveBlockEntity.INPUT_A_SLOT + column,
+                    true,
+                    null
+                );
+            }
+            if (side == Direction.DOWN) {
+                return new WrappedSingleSlotItemHandler(
+                    handler,
+                    HarmoniousChangeStoveBlockEntity.OUTPUT_A_SLOT + column,
+                    false,
+                    null
+                );
+            }
+        } else if (part == HCStovePart.TOP_CENTER && side == Direction.UP) {
+            return new WrappedSingleSlotItemHandler(
+                handler,
+                HarmoniousChangeStoveBlockEntity.FUEL_SLOT,
+                true,
+                HarmoniousChangeFuelUtils::isFuel
+            );
+        }
+
+        return null;
+    }
+
+    private static boolean isValidBlock(BlockState state) {
+        return state.is(NTBlocks.HARMONIOUS_CHANGE_STOVE.get());
     }
 }

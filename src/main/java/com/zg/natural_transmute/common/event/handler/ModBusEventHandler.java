@@ -10,6 +10,7 @@ import com.zg.natural_transmute.client.renderer.entity.BreezeArrowRenderer;
 import com.zg.natural_transmute.client.renderer.entity.DuckRenderer;
 import com.zg.natural_transmute.client.renderer.entity.LavaAxolotlRenderer;
 import com.zg.natural_transmute.client.renderer.entity.MoobloomRenderer;
+import com.zg.natural_transmute.common.blocks.HarmoniousChangeStove;
 import com.zg.natural_transmute.common.entities.animal.LavaAxolotl;
 import com.zg.natural_transmute.registry.*;
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -34,17 +35,20 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterRecipeBookCategoriesEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
-import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 
 @EventBusSubscriber(modid = NaturalTransmute.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public class ModBusEventHandler {
-
     @SubscribeEvent
-    public static void registerDataMapTypes(RegisterDataMapTypesEvent event) {
+    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlock(Capabilities.ItemHandler.BLOCK,
+            (level, pos, state, blockEntity, side) -> HarmoniousChangeStove.getItemHandler(level, pos, state, side),
+            NTBlocks.HARMONIOUS_CHANGE_STOVE.get());
     }
 
     @SubscribeEvent
@@ -119,9 +123,9 @@ public class ModBusEventHandler {
     public static void registerItemProperties(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             ItemProperties.register(NTItems.WHALE_BONE_BOW.get(), NaturalTransmute.prefix("pull"), ((stack, level, entity, seed) ->
-                    entity == null || entity.getUseItem() != stack ? 0.0F : (stack.getUseDuration(entity) - entity.getUseItemRemainingTicks()) / 20.0F));
+                entity == null || entity.getUseItem() != stack ? 0.0F : (stack.getUseDuration(entity) - entity.getUseItemRemainingTicks()) / 20.0F));
             ItemProperties.register(NTItems.WHALE_BONE_BOW.get(), NaturalTransmute.prefix("pulling"), ((stack, level, entity, seed) ->
-                    entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F));
+                entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F));
             ItemProperties.register(NTItems.PETARD.get(), NaturalTransmute.prefix("ignited"), ((stack, level, entity, seed) -> {
                 Boolean ignited = stack.get(NTDataComponents.PETARD_IGNITED.get());
                 return ignited != null && ignited ? 1.0F : 0.0F;
@@ -131,7 +135,6 @@ public class ModBusEventHandler {
 
     @MethodsReturnNonnullByDefault
     private static class DispenseBucket extends DefaultDispenseItemBehavior {
-
         private final DefaultDispenseItemBehavior defaultDispenseItemBehavior = new DefaultDispenseItemBehavior();
 
         @Override
@@ -147,5 +150,4 @@ public class ModBusEventHandler {
         }
 
     }
-
 }

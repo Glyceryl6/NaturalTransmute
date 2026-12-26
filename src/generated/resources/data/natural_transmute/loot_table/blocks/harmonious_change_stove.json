@@ -16,7 +16,7 @@
               "block": "natural_transmute:harmonious_change_stove",
               "condition": "minecraft:block_state_property",
               "properties": {
-                "part": "x1y0z0"
+                "part": "bottom_center"
               }
             }
           ],
