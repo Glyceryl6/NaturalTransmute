@@ -34,17 +34,17 @@ public class HarmoniousChangeStoveMenu extends AbstractSimpleMenu {
     }
 
     public HarmoniousChangeStoveMenu(int containerId, Inventory inventory, ContainerLevelAccess access, IItemHandler itemHandler, ContainerData containerData) {
-        super(NTMenus.HARMONIOUS_CHANGE_STOVE.get(), containerId, inventory, access);
+        super(NTMenus.HARMONIOUS_CHANGE_STOVE.get(), containerId, inventory, access, 12);
         checkContainerSize(inventory, 8);
         this.containerData = containerData;
-        this.addSlot(new SlotItemHandler(itemHandler, 0, 8, 15));
-        this.addSlot(new SlotItemHandler(itemHandler, 1, 26, 15));
-        this.addSlot(new SlotItemHandler(itemHandler, 2, 44, 15));
-        this.addSlot(new FuelSlot(itemHandler, 3, 29, 45));
-        this.addSlot(new BiomeCatalystSlot(itemHandler, 4, 68, 22));
-        this.addSlot(new HCResultSlot(itemHandler, 5, 105, 41));
-        this.addSlot(new HCResultSlot(itemHandler, 6, 123, 41));
-        this.addSlot(new HCResultSlot(itemHandler, 7, 141, 41));
+        this.addSlot(new SlotItemHandler(itemHandler, 0, 20, 15));
+        this.addSlot(new SlotItemHandler(itemHandler, 1, 39, 15));
+        this.addSlot(new SlotItemHandler(itemHandler, 2, 58, 15));
+        this.addSlot(new FuelSlot(itemHandler, 3, 135, 33));
+        this.addSlot(new BiomeCatalystSlot(itemHandler, 4, 88, 15));
+        this.addSlot(new HCResultSlot(itemHandler, 5, 69, 60));
+        this.addSlot(new HCResultSlot(itemHandler, 6, 88, 60));
+        this.addSlot(new HCResultSlot(itemHandler, 7, 107, 60));
         this.addDataSlots(containerData);
     }
 

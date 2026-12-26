@@ -2,6 +2,7 @@ package com.zg.natural_transmute.client.gui;
 
 import com.zg.natural_transmute.NaturalTransmute;
 import com.zg.natural_transmute.client.inventory.HarmoniousChangeStoveMenu;
+import com.zg.natural_transmute.common.blocks.entity.HarmoniousChangeStoveBlockEntity;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -14,16 +15,17 @@ import net.neoforged.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 public class HarmoniousChangeStoveScreen extends AbstractContainerScreen<HarmoniousChangeStoveMenu> {
 
-    private static final String PATH = "textures/gui/harmonious_change_stove_";
-    private static final ResourceLocation PROGRESS_BAR_0 = NaturalTransmute.prefix("harmonious_change_bar_0");
-    private static final ResourceLocation PROGRESS_BAR_1 = NaturalTransmute.prefix("harmonious_change_bar_1");
+    private static final ResourceLocation TEXTURE = NaturalTransmute.prefix("textures/gui/harmonious_change_stove_gui.png");
 
     public HarmoniousChangeStoveScreen(HarmoniousChangeStoveMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
+        this.imageWidth = 176;
+        this.imageHeight = 178;
     }
 
     @Override
-    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {}
+    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    }
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
@@ -34,17 +36,23 @@ public class HarmoniousChangeStoveScreen extends AbstractContainerScreen<Harmoni
 
     @Override
     protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
-        int time = Mth.ceil(this.menu.getHarmoniousChangeTime() * 51.0F);
-        ResourceLocation texture = NaturalTransmute.prefix(PATH + this.menu.getCurrentState() + ".png");
-        guiGraphics.blit(texture, getGuiLeft(), getGuiTop(), 0, 0, this.imageWidth, this.imageHeight);
-        guiGraphics.blitSprite(PROGRESS_BAR_0, (51), (21), (0), (0), getGuiLeft() + 47, getGuiTop() + 35, time, (21));
+        int left = this.getGuiLeft();
+        int top = this.getGuiTop();
+        guiGraphics.blit(TEXTURE, left, top, 0, 0, this.imageWidth, this.imageHeight);
 
-        var remaining = 0;
-        var now = Mth.clamp(this.menu.getFuelRemain(), 0, 8);
-        if (now != 0) {
-            remaining = 1 + now * 6;
+        if (this.menu.getCurrentState() == HarmoniousChangeStoveBlockEntity.WORKING_STATE) {
+            guiGraphics.blit(TEXTURE, left + 87, top + 32, 176, 0, 18, 19);
         }
-        guiGraphics.blitSprite(PROGRESS_BAR_1, 49, 3, 0, 0, getGuiLeft() + 107, getGuiTop() + 22, remaining, 3);
+
+        int progress = Mth.ceil(this.menu.getHarmoniousChangeTime() * 33.0F);
+        if (progress > 0) {
+            guiGraphics.blit(TEXTURE, left + 38, top + 46, 194, 0, progress, 6);
+        }
+
+        int fuel = Mth.clamp(this.menu.getFuelRemain(), 0, 8) * 4;
+        if (fuel > 0) {
+            guiGraphics.blit(TEXTURE, left + 113, top + 40 - fuel, 176, 52 - fuel, 4, fuel);
+        }
     }
 
 }

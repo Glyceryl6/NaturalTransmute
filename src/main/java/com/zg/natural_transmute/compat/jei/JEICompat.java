@@ -44,13 +44,13 @@ public class JEICompat implements IModPlugin {
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(new ItemStack(NTBlocks.HARMONIOUS_CHANGE_STOVE.get()),
-                HarmoniousChangeCategory.HARMONIOUS_CHANGE_STOVE_RECIPE);
+            HarmoniousChangeCategory.HARMONIOUS_CHANGE_STOVE_RECIPE);
     }
 
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
-        registration.addRecipeClickArea(HarmoniousChangeStoveScreen.class, 63, 36, 20, 20,
-                HarmoniousChangeCategory.HARMONIOUS_CHANGE_STOVE_RECIPE);
+        registration.addRecipeClickArea(HarmoniousChangeStoveScreen.class, 87, 32, 18, 19,
+            HarmoniousChangeCategory.HARMONIOUS_CHANGE_STOVE_RECIPE);
     }
 
 }

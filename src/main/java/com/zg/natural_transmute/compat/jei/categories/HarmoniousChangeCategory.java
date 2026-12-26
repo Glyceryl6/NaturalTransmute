@@ -32,7 +32,7 @@ public class HarmoniousChangeCategory implements IRecipeCategory<HarmoniousChang
 
     public HarmoniousChangeCategory(IGuiHelper guiHelper) {
         ResourceLocation location = NaturalTransmute.prefix("textures/gui/harmonious_change_stove_jei.png");
-        this.background = guiHelper.createDrawable(location, 0, 0, 169, 68);
+        this.background = guiHelper.drawableBuilder(location, 0, 0, 196, 30).setTextureSize(196, 30).build();
         this.icon = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(NTBlocks.HARMONIOUS_CHANGE_STOVE.get()));
         this.localizedName = Component.translatable(NTBlocks.HARMONIOUS_CHANGE_STOVE.get().getDescriptionId());
     }
@@ -61,21 +61,21 @@ public class HarmoniousChangeCategory implements IRecipeCategory<HarmoniousChang
     public void setRecipe(IRecipeLayoutBuilder builder, HarmoniousChangeRecipe recipe, IFocusGroup focuses) {
         List<Optional<SizedIngredient>> inputs = recipe.getInputs();
         for (int i = 0; i < HarmoniousChangeRecipe.INPUT_SLOTS; i++) {
-            int x = 5 + 18 * i;
+            int x = 30 + 19 * i;
             inputs.get(i).ifPresent(ingredient ->
-                builder.addSlot(RecipeIngredientRole.INPUT, x, 12)
+                builder.addSlot(RecipeIngredientRole.INPUT, x, 7)
                     .addItemStacks(List.of(ingredient.getItems()))
             );
         }
 
         List<ItemStack> fuelList = HarmoniousChangeFuelUtils.getFuelsItemView().stream().map(ItemStack::new).toList();
-        builder.addSlot(RecipeIngredientRole.INPUT, 26, 42).addItemStacks(fuelList);
-        builder.addSlot(RecipeIngredientRole.INPUT, 65, 19).addIngredients(recipe.getBiomeCatalyst());
+        builder.addSlot(RecipeIngredientRole.INPUT, 7, 7).addItemStacks(fuelList);
+        builder.addSlot(RecipeIngredientRole.INPUT, 101, 7).addIngredients(recipe.getBiomeCatalyst());
         List<ItemStack> outputs = recipe.getOutputs();
         for (int i = 0; i < HarmoniousChangeRecipe.OUTPUT_SLOTS; i++) {
             ItemStack output = outputs.get(i);
             if (!output.isEmpty()) {
-                builder.addSlot(RecipeIngredientRole.OUTPUT, 102 + 18 * i, 38).addItemStack(output);
+                builder.addSlot(RecipeIngredientRole.OUTPUT, 135 + 19 * i, 7).addItemStack(output);
             }
         }
     }

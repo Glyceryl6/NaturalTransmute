@@ -2,7 +2,7 @@
   "parent": "natural_transmute:block/harmonious_change_stove",
   "render_type": "minecraft:cutout",
   "textures": {
-    "0": "natural_transmute:block/harmonious_change_stove_off",
-    "particle": "natural_transmute:block/harmonious_change_stove_off"
+    "0": "natural_transmute:block/harmonious_change_stove",
+    "particle": "natural_transmute:block/harmonious_change_stove"
   }
 }

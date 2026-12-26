@@ -1,11 +1,11 @@
 package com.zg.natural_transmute.common.data.provider;
 
 import com.zg.natural_transmute.NaturalTransmute;
+import com.zg.natural_transmute.common.blocks.HarmoniousChangeStove;
+import com.zg.natural_transmute.common.blocks.Papyrus;
 import com.zg.natural_transmute.common.blocks.base.*;
 import com.zg.natural_transmute.common.blocks.state.NTBlockProperties;
 import com.zg.natural_transmute.common.blocks.state.properties.HCStovePart;
-import com.zg.natural_transmute.common.blocks.HarmoniousChangeStove;
-import com.zg.natural_transmute.common.blocks.Papyrus;
 import com.zg.natural_transmute.common.data.NTBlockFamilies;
 import com.zg.natural_transmute.registry.NTBlocks;
 import com.zg.natural_transmute.utils.NTCommonUtils;
@@ -32,8 +32,8 @@ public class NTBlockStateProvider extends BlockStateProvider {
     private static final ResourceLocation CUTOUT_MIPPED = ResourceLocation.withDefaultNamespace(RenderType.cutoutMipped().name);
     private static final ResourceLocation TRANSLUCENT = ResourceLocation.withDefaultNamespace(RenderType.translucent().name);
     private static final Map<Direction, Integer> DIRECTION_WITH_ROTATION =
-            Map.of(Direction.NORTH, 0, Direction.EAST, 90,
-                    Direction.SOUTH, 180, Direction.WEST, 270);
+        Map.of(Direction.NORTH, 0, Direction.EAST, 90,
+            Direction.SOUTH, 180, Direction.WEST, 270);
 
     public NTBlockStateProvider(PackOutput output, ExistingFileHelper exFileHelper) {
         super(output, NaturalTransmute.MOD_ID, exFileHelper);
@@ -73,28 +73,28 @@ public class NTBlockStateProvider extends BlockStateProvider {
         this.registerHarmoniousChangeStoveStates(NTBlocks.HARMONIOUS_CHANGE_STOVE.get());
         this.registerPapyrusStates(NTBlocks.PAPYRUS.get());
         this.simpleBlock(NTBlocks.MINE_WATER.get(),
-                this.models().getBuilder(NTBlocks.MINE_WATER.getId().getPath())
-                        .texture("particle", this.mcLoc("block/water_still")));
+            this.models().getBuilder(NTBlocks.MINE_WATER.getId().getPath())
+                .texture("particle", this.mcLoc("block/water_still")));
         this.simpleBlock(NTBlocks.PEAT_MOSS.get(),
-                this.models().carpet(this.name(NTBlocks.PEAT_MOSS.get()),
-                        this.blockTexture(NTBlocks.PEAT_MOSS.get())));
+            this.models().carpet(this.name(NTBlocks.PEAT_MOSS.get()),
+                this.blockTexture(NTBlocks.PEAT_MOSS.get())));
         NTBlockFamilies.getAllFamilies().filter(BlockFamily::shouldGenerateModel)
-                .forEach(blockFamily -> this.simpleBlock(blockFamily.getBaseBlock()));
+            .forEach(blockFamily -> this.simpleBlock(blockFamily.getBaseBlock()));
         this.logBlock((RotatedPillarBlock) NTBlocks.PLANTAIN_STEM.get());
         this.simpleBlock(NTBlocks.PLANTAIN_SAPLING.get(),
-                this.models().cross(this.name(NTBlocks.PLANTAIN_SAPLING.get()),
-                        this.blockTexture(NTBlocks.PLANTAIN_SAPLING.get())).renderType(CUTOUT));
+            this.models().cross(this.name(NTBlocks.PLANTAIN_SAPLING.get()),
+                this.blockTexture(NTBlocks.PLANTAIN_SAPLING.get())).renderType(CUTOUT));
         this.logBlock((RotatedPillarBlock) NTBlocks.STRIPPED_END_ALSOPHILA_LOG.get());
         this.logBlock((RotatedPillarBlock) NTBlocks.END_ALSOPHILA_LOG.get());
         this.simpleBlock(NTBlocks.END_ALSOPHILA_SAPLING.get(),
-                this.models().cross(this.name(NTBlocks.END_ALSOPHILA_SAPLING.get()),
-                        this.blockTexture(NTBlocks.END_ALSOPHILA_SAPLING.get())).renderType(CUTOUT));
+            this.models().cross(this.name(NTBlocks.END_ALSOPHILA_SAPLING.get()),
+                this.blockTexture(NTBlocks.END_ALSOPHILA_SAPLING.get())).renderType(CUTOUT));
         this.axisBlock((RotatedPillarBlock) NTBlocks.STRIPPED_END_ALSOPHILA_WOOD.get(),
-                this.modLoc("block/stripped_end_alsophila_log"),
-                this.modLoc("block/stripped_end_alsophila_log"));
+            this.modLoc("block/stripped_end_alsophila_log"),
+            this.modLoc("block/stripped_end_alsophila_log"));
         this.axisBlock((RotatedPillarBlock) NTBlocks.END_ALSOPHILA_WOOD.get(),
-                this.modLoc("block/end_alsophila_log"),
-                this.modLoc("block/end_alsophila_log"));
+            this.modLoc("block/end_alsophila_log"),
+            this.modLoc("block/end_alsophila_log"));
         for (Block block : NTCommonUtils.getKnownBlocks()) {
             if (block instanceof PressurePlateBlockWithBase pressurePlateBlock) {
                 this.pressurePlateBlock(pressurePlateBlock, this.blockTexture(pressurePlateBlock.getBase()));
@@ -119,8 +119,8 @@ public class NTBlockStateProvider extends BlockStateProvider {
             } else if (block instanceof DoorBlockWithBase doorBlock) {
                 String name = "block/" + this.name(doorBlock) + "_";
                 this.doorBlockWithRenderType(doorBlock,
-                        this.modLoc(name + "bottom"),
-                        this.modLoc(name + "top"), CUTOUT);
+                    this.modLoc(name + "bottom"),
+                    this.modLoc(name + "top"), CUTOUT);
             } else if (block instanceof SlabBlockWithBase slabBlock) {
                 ResourceLocation texture = this.blockTexture(slabBlock.getBase());
                 this.slabBlock(slabBlock, texture, texture);
@@ -155,7 +155,7 @@ public class NTBlockStateProvider extends BlockStateProvider {
     private void registerCoralFanStates(Block currentBlock, Block originalBlock, String parent) {
         ResourceLocation texture = this.mcLoc("block/" + this.name(originalBlock));
         ModelFile modelFile = this.models().singleTexture(this.name(currentBlock),
-                this.mcLoc("block/" + parent), ("fan"), texture).renderType(CUTOUT);
+            this.mcLoc("block/" + parent), ("fan"), texture).renderType(CUTOUT);
         this.getVariantBuilder(currentBlock).partialState().modelForState().modelFile(modelFile).addModel();
     }
 
@@ -182,7 +182,7 @@ public class NTBlockStateProvider extends BlockStateProvider {
 
     private void registerPottedPlantStates(Block block, Block content) {
         this.simpleBlock(block, this.models().withExistingParent(this.name(block), "block/flower_pot_cross")
-                .renderType(CUTOUT).texture("plant", this.blockTexture(content)));
+            .renderType(CUTOUT).texture("plant", this.blockTexture(content)));
     }
 
     private void registerPlantStates(Block block) {
@@ -196,9 +196,9 @@ public class NTBlockStateProvider extends BlockStateProvider {
             ResourceLocation parent = this.mcLoc("block/tinted_cross");
             ResourceLocation texture = this.modLoc("block/" + name);
             ModelFile modelFile = this.models().withExistingParent(name, parent)
-                    .texture("cross", texture).renderType(CUTOUT);
+                .texture("cross", texture).renderType(CUTOUT);
             builder.partialState().with(DoublePlantBlock.HALF, half)
-                    .modelForState().modelFile(modelFile).addModel();
+                .modelForState().modelFile(modelFile).addModel();
         }
     }
 
@@ -209,15 +209,15 @@ public class NTBlockStateProvider extends BlockStateProvider {
                 for (Boolean lit : HarmoniousChangeStove.LIT.getPossibleValues()) {
                     String name = "harmonious_change_stove_" + (lit ? "on" : "off");
                     ResourceLocation parent = this.modLoc("block/harmonious_change_stove");
-                    ResourceLocation texture = this.modLoc("block/" + name);
+                    ResourceLocation texture = this.modLoc(lit ? "block/harmonious_change_stove_lit" : "block/harmonious_change_stove");
                     ModelFile modelFile = this.models().withExistingParent(name, parent)
-                            .texture("0", texture).texture("particle", texture).renderType(CUTOUT);
+                        .texture("0", texture).texture("particle", texture).renderType(CUTOUT);
                     builder.partialState()
-                            .with(HarmoniousChangeStove.PART, part)
-                            .with(HarmoniousChangeStove.FACING, direction)
-                            .with(HarmoniousChangeStove.LIT, lit).modelForState()
-                            .rotationY(DIRECTION_WITH_ROTATION.get(direction))
-                            .modelFile(modelFile).addModel();
+                        .with(HarmoniousChangeStove.PART, part)
+                        .with(HarmoniousChangeStove.FACING, direction)
+                        .with(HarmoniousChangeStove.LIT, lit).modelForState()
+                        .rotationY(DIRECTION_WITH_ROTATION.get(direction))
+                        .modelFile(modelFile).addModel();
                 }
             }
         }
