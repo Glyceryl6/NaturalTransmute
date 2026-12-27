@@ -40,7 +40,10 @@ public class HarmoniousChangeStove extends BaseEntityBlockWithState {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
     public HarmoniousChangeStove() {
-        super(Properties.ofFullCopy(Blocks.IRON_BLOCK).noOcclusion().pushReaction(PushReaction.IGNORE));
+        super(Properties.ofFullCopy(Blocks.IRON_BLOCK)
+            .noOcclusion()
+            .pushReaction(PushReaction.IGNORE)
+            .lightLevel(state -> state.getValue(LIT) ? 13 : 0));
         this.registerDefaultState(this.stateDefinition.any()
             .setValue(PART, HCStovePart.MAIN_BLOCK)
             .setValue(LIT, Boolean.FALSE));
@@ -186,6 +189,19 @@ public class HarmoniousChangeStove extends BaseEntityBlockWithState {
         var part = state.getValue(PART);
         var facing = state.getValue(FACING);
         return pos.offset(part.getRelativeMainPos(facing));
+    }
+
+    public static void setLit(Level level, BlockPos mainPos, BlockState mainState, boolean lit) {
+        var facing = mainState.getValue(FACING);
+        for (var part : HCStovePart.values()) {
+            var partPos = mainPos.offset(part.getRelativePos(facing));
+            var partState = level.getBlockState(partPos);
+            if (!isValidBlock(partState) || partState.getValue(LIT) == lit) {
+                continue;
+            }
+
+            level.setBlock(partPos, partState.setValue(LIT, lit), Block.UPDATE_ALL);
+        }
     }
 
     public static @Nullable IItemHandler getItemHandler(Level level, BlockPos pos, BlockState state, @Nullable Direction side) {

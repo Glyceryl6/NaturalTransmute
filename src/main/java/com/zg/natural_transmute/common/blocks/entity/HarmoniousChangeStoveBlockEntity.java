@@ -108,6 +108,11 @@ public class HarmoniousChangeStoveBlockEntity extends SimpleContainerBlockEntity
             blockEntity.currentState = IDLING_STATE;
         }
 
+        boolean lit = blockEntity.currentState == WORKING_STATE;
+        if (state.getValue(HarmoniousChangeStove.LIT) != lit) {
+            HarmoniousChangeStove.setLit(level, pos, state, lit);
+        }
+
         if (changed || shouldReset) {
             setChanged(level, pos, state);
         }
