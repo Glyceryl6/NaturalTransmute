@@ -34,7 +34,8 @@ public class KeyOfCollection extends Item {
             return InteractionResult.CONSUME;
         }
 
-        if (block.getValue(BlockStateProperties.VAULT_STATE) != VaultState.ACTIVE) {
+        var state = block.getValue(BlockStateProperties.VAULT_STATE);
+        if (state != VaultState.ACTIVE && state != VaultState.INACTIVE) {
             return InteractionResult.PASS;
         }
         var data = vault.getServerData();
