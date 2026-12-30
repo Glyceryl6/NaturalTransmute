@@ -219,8 +219,8 @@ public class NTLanguageProvider extends LanguageProvider {
         this.addItem(NTItems.DEEP_DARK, "回音缚相");
         this.addItem(NTItems.DESERT, "燥热缚相");
         this.addItem(NTItems.DRIPSTONE_CAVES, "岁月缚相");
-        this.addItem(NTItems.END, "终末缚相");
-        this.addItem(NTItems.END_HIGHLANDS, "龙诀缚相");
+        this.addItem(NTItems.END, "龙诀缚相");
+        this.addItem(NTItems.END_HIGHLANDS, "终末缚相");
         this.addItem(NTItems.FLOWER_FOREST, "缤纷缚相");
         this.addItem(NTItems.FOREST, "树海缚相");
         this.addItem(NTItems.FROZEN_OCEAN, "冷翠缚相");
